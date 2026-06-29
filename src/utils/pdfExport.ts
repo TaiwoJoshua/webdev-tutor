@@ -1,6 +1,60 @@
 import jsPDF from "jspdf";
 import type { Session, Week } from "../data/courseData";
 
+async function getRegularFont(){
+  const response = await fetch("/fonts/NotoSans-Regular.ttf");
+
+    const buffer = await response.arrayBuffer();
+
+    const binary = new Uint8Array(buffer);
+
+    let binaryString = "";
+
+    binary.forEach((b) => {
+        binaryString += String.fromCharCode(b);
+    });
+
+    const base64 = btoa(binaryString);
+
+    return base64;
+}
+
+async function getBoldFont(){
+  const response = await fetch("/fonts/NotoSans-Bold.ttf");
+
+    const buffer = await response.arrayBuffer();
+
+    const binary = new Uint8Array(buffer);
+
+    let binaryString = "";
+
+    binary.forEach((b) => {
+        binaryString += String.fromCharCode(b);
+    });
+
+    const base64 = btoa(binaryString);
+
+    return base64;
+}
+
+async function getItalicFont(){
+  const response = await fetch("/fonts/NotoSans-Italic.ttf");
+
+    const buffer = await response.arrayBuffer();
+
+    const binary = new Uint8Array(buffer);
+
+    let binaryString = "";
+
+    binary.forEach((b) => {
+        binaryString += String.fromCharCode(b);
+    });
+
+    const base64 = btoa(binaryString);
+
+    return base64;
+}
+
 const COLORS = {
   primary: [67, 56, 202] as [number, number, number],
   primaryLight: [238, 242, 255] as [number, number, number],
@@ -24,18 +78,18 @@ function setColor(doc: jsPDF, color: [number, number, number], type: "fill" | "t
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 
-function addPageHeader(doc: jsPDF, title: string, subtitle: string, pageWidth: number) {
+async function addPageHeader(doc: jsPDF, title: string, subtitle: string, pageWidth: number) {
   // Header bar
   setColor(doc, COLORS.primary, "fill");
   doc.roundedRect(14, 12, pageWidth - 28, 28, 4, 4, "F");
 
   setColor(doc, COLORS.white);
   doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text(title, 22, 23);
 
   doc.setFontSize(9);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("NotoSansRegular", "normal");
   doc.text(subtitle, 22, 33);
 
   // Decorative dots
@@ -51,7 +105,7 @@ function addFooter(doc: jsPDF, pageNum: number, totalPages: number, sessionTitle
 
   setColor(doc, COLORS.gray);
   doc.setFontSize(8);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("NotoSansRegular", "normal");
   doc.text(`Web Dev Tutor — ${sessionTitle}`, 14, pageHeight - 8);
   doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - 14, pageHeight - 8, { align: "right" });
 }
@@ -63,6 +117,13 @@ function wrapText(doc: jsPDF, text: string, _x: number, maxWidth: number, fontSi
 
 export async function exportSessionPDF(session: Session, week: Week) {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  
+  doc.addFileToVFS("NotoSansRegular.ttf", await getRegularFont());
+  doc.addFont("NotoSansRegular.ttf", "NotoSansRegular", "normal");
+
+  doc.addFileToVFS("NotoSansBold.ttf", await getBoldFont());
+  doc.addFont("NotoSansBold.ttf", "NotoSansBold", "bold");
+
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 14;
@@ -105,25 +166,25 @@ export async function exportSessionPDF(session: Session, week: Week) {
   // Course badge
   setColor(doc, COLORS.white);
   doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text("📚 WEB DEVELOPMENT COURSE", margin, 18);
 
   // Week label
   doc.setFontSize(11);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("NotoSansRegular", "normal");
   doc.text(`Week ${week.id} — ${week.title}`, margin, 28);
 
   // Session icon + title
   doc.setFontSize(28);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text(`${session.icon}`, margin, 48);
 
   doc.setFontSize(20);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text(session.title, margin + 14, 44);
 
   doc.setFontSize(13);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("NotoSansRegular", "normal");
   doc.text(session.subtitle, margin + 14, 53);
 
   // Duration badge
@@ -131,7 +192,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
   doc.roundedRect(margin, 58, 36, 8, 3, 3, "F");
   setColor(doc, COLORS.white);
   doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text(`⏱ ${session.duration}`, margin + 3, 63.5);
 
   // Topics covered box
@@ -145,12 +206,12 @@ export async function exportSessionPDF(session: Session, week: Week) {
 
   setColor(doc, COLORS.primary);
   doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text("📋 Topics Covered in This Session", margin + 5, y + 9);
 
   y += 16;
   setColor(doc, COLORS.dark);
-  doc.setFont("helvetica", "normal");
+  doc.setFont("NotoSansRegular", "normal");
   doc.setFontSize(10);
   session.topics.forEach((topic, i) => {
     setColor(doc, COLORS.success, "fill");
@@ -166,7 +227,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
   doc.roundedRect(margin, y, contentWidth, 14, 3, 3, "F");
   setColor(doc, COLORS.white);
   doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
+  doc.setFont("NotoSansBold", "bold");
   doc.text(
     `💡 These notes accompany the live session. Follow along with your code editor open!`,
     margin + 5,
@@ -195,7 +256,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y - 4, contentWidth, 14, 3, 3, "F");
         setColor(doc, COLORS.white);
         doc.setFontSize(13);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.text(block.text || "", margin + 4, y + 5.5);
         y += 18;
         break;
@@ -206,7 +267,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         y += 4;
         setColor(doc, COLORS.dark);
         doc.setFontSize(12);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.text(block.text || "", margin, y);
         y += 2;
         setColor(doc, COLORS.primary, "draw");
@@ -220,7 +281,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         const lines = wrapText(doc, block.text || "", margin, contentWidth, 10);
         checkPageBreak(lines.length * 5 + 4);
         setColor(doc, COLORS.dark);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         doc.setFontSize(10);
         doc.text(lines, margin, y);
         y += lines.length * 5 + 4;
@@ -236,7 +297,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
           setColor(doc, COLORS.primary, "fill");
           doc.circle(margin + 2.5, y - 1, 1.5, "F");
           setColor(doc, COLORS.dark);
-          doc.setFont("helvetica", "normal");
+          doc.setFont("NotoSansRegular", "normal");
           doc.setFontSize(9.5);
           doc.text(lines, margin + 6, y);
           y += lines.length * 5 + 3;
@@ -259,7 +320,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, 3, boxH, 1.5, 1.5, "F");
         setColor(doc, [6, 78, 59] as [number,number,number]);
         doc.setFontSize(9.5);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         doc.text(lines, margin + 7, y + 7);
         y += boxH + 5;
         break;
@@ -278,7 +339,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, 3, boxH, 1.5, 1.5, "F");
         setColor(doc, [120, 53, 15] as [number,number,number]);
         doc.setFontSize(9.5);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         doc.text(lines, margin + 7, y + 7);
         y += boxH + 5;
         break;
@@ -297,7 +358,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, 3, boxH, 1.5, 1.5, "F");
         setColor(doc, [30, 64, 175] as [number,number,number]);
         doc.setFontSize(9.5);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         doc.text(lines, margin + 7, y + 7);
         y += boxH + 5;
         break;
@@ -316,9 +377,9 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, 3, boxH, 1.5, 1.5, "F");
         setColor(doc, [76, 29, 149] as [number,number,number]);
         doc.setFontSize(9.5);
-        doc.setFont("helvetica", "italic");
+        doc.setFont("NotoSansItalic", "italic");
         doc.text(lines, margin + 7, y + 7);
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         y += boxH + 5;
         break;
       }
@@ -334,7 +395,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, contentWidth, 10, 3, 3, "F");
         setColor(doc, COLORS.white);
         doc.setFontSize(8);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.text(`📄 ${block.code.caption || block.code.language.toUpperCase()}`, margin + 4, y + 6.5);
 
         // Dots
@@ -366,7 +427,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         });
 
         y += boxH - 8;
-        doc.setFont("helvetica", "normal");
+        doc.setFont("NotoSansRegular", "normal");
         y += 6;
         break;
       }
@@ -382,7 +443,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin, y, contentWidth, boxH, 3, 3, "S");
         setColor(doc, COLORS.primary);
         doc.setFontSize(9);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.text(
           `🖼️  [Interactive Diagram: ${block.diagram.title}] — See the live tutorial for the full visual`,
           margin + 5,
@@ -412,13 +473,13 @@ export async function exportSessionPDF(session: Session, week: Week) {
         doc.roundedRect(margin + 4, y + 4, 28, 7, 2, 2, "F");
         setColor(doc, COLORS.white);
         doc.setFontSize(7.5);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.text("🧠 QUIZ", margin + 6, y + 9);
 
         // Question
         const questionLines = wrapText(doc, block.quiz.question, margin + 5, contentWidth - 10, 10);
         setColor(doc, COLORS.dark);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("NotoSansBold", "bold");
         doc.setFontSize(10);
         doc.text(questionLines, margin + 5, y + 17);
         let qy = y + 17 + questionLines.length * 5 + 3;
@@ -444,11 +505,11 @@ export async function exportSessionPDF(session: Session, week: Week) {
           doc.circle(margin + 10, qy + oBoxH / 2, 3, "F");
           setColor(doc, COLORS.white);
           doc.setFontSize(7);
-          doc.setFont("helvetica", "bold");
+          doc.setFont("NotoSansBold", "bold");
           doc.text(letters[i], margin + 8.2, qy + oBoxH / 2 + 2.5);
 
           setColor(doc, isAnswer ? [6, 78, 59] as [number,number,number] : COLORS.dark);
-          doc.setFont("helvetica", isAnswer ? "bold" : "normal");
+          doc.setFont(`NotoSans${isAnswer ? "Bold" : "Regular"}`, isAnswer ? "bold" : "normal");
           doc.setFontSize(9.5);
           doc.text(lines, margin + 15, qy + 5);
 
@@ -464,7 +525,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
         // Explanation
         const expLines = wrapText(doc, `💡 ${block.quiz.explanation}`, margin + 6, contentWidth - 10, 8.5);
         setColor(doc, [6, 78, 59] as [number,number,number]);
-        doc.setFont("helvetica", "italic");
+        doc.setFont("NotoSansItalic", "italic");
         doc.setFontSize(8.5);
         doc.text(expLines, margin + 6, qy + 4);
 
@@ -494,7 +555,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
 
     setColor(doc, COLORS.white);
     doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
+    doc.setFont("NotoSansBold", "bold");
     doc.text("📝 WEEK ASSIGNMENT", margin, 20);
     doc.setFontSize(16);
     doc.text(week.assignment.title, margin, 35);
@@ -504,7 +565,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
     // Description
     const descLines = wrapText(doc, week.assignment.description, margin, contentWidth, 10);
     setColor(doc, COLORS.dark);
-    doc.setFont("helvetica", "normal");
+    doc.setFont("NotoSansRegular", "normal");
     doc.setFontSize(10);
     doc.text(descLines, margin, y);
     y += descLines.length * 5 + 8;
@@ -514,7 +575,7 @@ export async function exportSessionPDF(session: Session, week: Week) {
     doc.roundedRect(margin, y, contentWidth, 10, 3, 3, "F");
     setColor(doc, COLORS.white);
     doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
+    doc.setFont("NotoSansBold", "bold");
     doc.text("✅ Requirements", margin + 4, y + 7);
     y += 14;
 
@@ -526,11 +587,11 @@ export async function exportSessionPDF(session: Session, week: Week) {
       doc.roundedRect(margin + 2, y - 3, 6, 6, 1.5, 1.5, "F");
       setColor(doc, COLORS.white);
       doc.setFontSize(8);
-      doc.setFont("helvetica", "bold");
+      doc.setFont("NotoSansBold", "bold");
       doc.text("✓", margin + 3, y + 1);
 
       setColor(doc, COLORS.dark);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("NotoSansRegular", "normal");
       doc.setFontSize(9.5);
       doc.text(lines, margin + 11, y);
       y += lines.length * 5 + 4;
@@ -547,10 +608,10 @@ export async function exportSessionPDF(session: Session, week: Week) {
       setColor(doc, COLORS.warning, "draw");
       doc.roundedRect(margin, y, contentWidth, bonusH, 4, 4, "S");
       setColor(doc, [120, 53, 15] as [number,number,number]);
-      doc.setFont("helvetica", "bold");
+      doc.setFont("NotoSansBold", "bold");
       doc.setFontSize(9.5);
       doc.text("⭐ BONUS CHALLENGE", margin + 5, y + 8);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("NotoSansRegular", "normal");
       doc.text(bonusLines, margin + 5, y + 15);
       y += bonusH + 6;
     }
@@ -564,9 +625,9 @@ export async function exportSessionPDF(session: Session, week: Week) {
     doc.roundedRect(margin, y, contentWidth, 16, 3, 3, "S");
     setColor(doc, [30, 64, 175] as [number,number,number]);
     doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
+    doc.setFont("NotoSansBold", "bold");
     doc.text("📬 Submission", margin + 5, y + 7);
-    doc.setFont("helvetica", "normal");
+    doc.setFont("NotoSansRegular", "normal");
     doc.text("Submit your completed HTML file to your tutor by the end of the week.", margin + 5, y + 13);
 
     addFooter(doc, currentPage, currentPage, `Week ${week.id} Assignment`, pageWidth, pageHeight);

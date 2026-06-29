@@ -73,7 +73,7 @@ const WeekOverview: React.FC<Props> = ({ week, onSelectSession }) => {
                 <button
                   key={session.id}
                   onClick={() => onSelectSession(session)}
-                  className={`text-left bg-white border-2 ${colors.border} rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group`}
+                  className={`text-left bg-white border-2 ${colors.border} rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all group flex flex-col`}
                 >
                   {/* Card header */}
                   <div className={`bg-linear-to-r ${colors.gradient} p-5 relative overflow-hidden`}>
@@ -101,7 +101,9 @@ const WeekOverview: React.FC<Props> = ({ week, onSelectSession }) => {
                   </div>
 
                   {/* Card body */}
-                  <div className="p-5">
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-3">
                       Topics Covered
                     </p>
@@ -113,6 +115,7 @@ const WeekOverview: React.FC<Props> = ({ week, onSelectSession }) => {
                         </li>
                       ))}
                     </ul>
+                    </div>
                     <div className="mt-4 flex items-center justify-between">
                       <span className={`text-xs font-semibold px-3 py-1 rounded-full ${colors.tag}`}>
                         {session.content.length} Content Blocks
